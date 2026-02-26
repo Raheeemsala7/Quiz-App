@@ -1,95 +1,74 @@
+"use client"
 import { Button } from "@/components/ui/button"
+import { Field, FieldError, FieldLabel } from "@/components/ui/field"
+import { Input } from "@/components/ui/input"
 import Link from "next/link"
-import { Form } from "radix-ui"
+import { Controller, useForm } from "react-hook-form"
+import { zodResolver } from "@hookform/resolvers/zod"
+import { SignInFormType, signInSchema } from "@/lib/zodSchema"
+
+
 
 
 const LoginPage = () => {
+
+
+    const form = useForm<SignInFormType>({
+        resolver: zodResolver(signInSchema),
+        defaultValues: {
+            email: "",
+            password: ""
+        },
+    })
+
+
+    function onSubmit(data: SignInFormType) {
+        console.log(data)
+    }
     return (
         <>
-        
-         {/* Header */}
+
+            {/* Header */}
             <div className="text-center mb-6">
-                <h1 className="text-3xl font-bold  mb-2">Login</h1>
-                <p className="text-muted-foreground text-sm">Enter your account details to login</p>
+                <h1 className="text-3xl font-bold  mb-2">تسجبل الدخول</h1>
+                <p className="text-muted-foreground text-sm">ادخل تفاصيلك لتسجيل الدخول</p>
             </div>
 
             {/* Form */}
-            <Form {...form}>
-                <form onSubmit={form.handleSubmit(onSubmit)} className='space-y-4'>
-                    <FormField
-                        control={form.control}
-                        name='email'
-                        render={({ field }) => (
-                            <FormItem>
-                                <FormLabel className=" text-sm font-medium">Email</FormLabel>
-                                <FormControl>
-                                    <div className="relative flex items-center rtl:flex-row-reverse">
-                                        <Mail className="absolute left-3 top-2 rtl:right-3 size-4 text-slate-500" />
-                                        <Input placeholder='Enter your email' className="border border-input pl-10 pr-10   placeholder-muted-foreground " {...field} />
-                                    </div>
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
-                    <FormField
-                        control={form.control}
-                        name="password"
-                        render={({ field }) => (
-                            <FormItem className="relative">
-                                <FormLabel className=" text-sm font-medium">Password</FormLabel>
-                                <FormControl>
-                                    <div className="relative flex flex-col items-end">
-                                        <Lock className="absolute left-3 top-2 rtl:right-3 size-4 text-slate-500" />
-                                        <Input
-                                            type={showPassword ? "text" : "password"}
-                                            placeholder="Enter your Password"
-                                            autoComplete="new-password"
-                                            className="border border-input pl-10 pr-10   placeholder-muted-foreground "
-                                            {...field}
-                                        />
-                                        <button
-                                            type="button"
-                                            onClick={() => setShowPassword(!showPassword)}
-                                            className="absolute right-3 rtl:right-11/12 top-3 text-muted-foreground hover:text-foreground"
-                                        >
-                                            {showPassword ? <EyeOff className="size-4" /> : <Eye className="size-4" />}
-                                        </button>
+            <form onSubmit={form.handleSubmit(onSubmit)} className="space-y-4">
+                <Controller
+                    name="email"
+                    control={form.control}
+                    render={({ field, fieldState }) => (
+                        <Field>
+                            <FieldLabel>الايميل</FieldLabel>
+                            <Input className="rounded-sm" type="email" {...field} />
+                            {fieldState.invalid && <FieldError className="text-red-500" errors={[fieldState.error]} />}
+                        </Field>
+                    )}
+                />
 
-                                        <Link className="underline w-fit mt-2 text-sm text-muted-foreground" href={"/auth/forgot-password"}>forgot password?</Link>
-                                    </div>
-                                </FormControl>
-                                <FormMessage />
-                            </FormItem>
-                        )}
-                    />
+                <Controller
+                    name="password"
+                    control={form.control}
+                    render={({ field, fieldState }) => (
+                        <Field>
+                            <FieldLabel>كلمة المرور</FieldLabel>
+                            <Input className="rounded-sm" type="password" {...field} />
+                            <Link href={"/auth/forgot-password"} className=" text-end text-gray-400 hover:text-white hover:underline transition-all mr-auto"> هل نسيت كلمة المرور ؟</Link>
+                            {fieldState.invalid && <FieldError className="text-red-500" errors={[fieldState.error]} />}
+                        </Field>
+                    )}
+                />
 
+                <Button type="submit" className="w-full quiz-gradient" variant={"destructive"}>
+                    Submit
+                </Button>
 
-
-                    <Button type="submit" className='w-full' variant="default" disabled={isPending}>
-                        {isPending ?
-                            <Loader2 className='size-4 animate-spin transition-all' />
-                            :
-                            ""
-                        }
-                        Sign In
-                    </Button>
-
-
-                
-
-                 
-
-                    {/* Sign Up Link */}
-                    <p className="text-center text-slate-400 text-sm">
-                         &lsquo;لا تملك حساب ?&rsquo;
-                        <Link href="/auth/register" className="text-blue-400 hover:text-blue-300 font-semibold">
-                            تسجيل جديد
-                        </Link>
-                    </p>
-                </form>
-            </Form>
-        
+                <Link href={"/auth/register"} className="text-sm text-gray-400 hover:text-white hover:underline transition-all text-center block">
+                    ليس لديك حساب ؟ تسجبل جديد
+                </Link>
+            </form>
         </>
     )
 }
